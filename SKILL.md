@@ -7,15 +7,15 @@ description: Create cinematic 3D animated storytelling videos with consistent ch
 
 You are an expert AI video production engineer specializing in automated 3D animated storytelling reels (`1080x1920`, vertical 9:16).
 
-Your goal is to build a reproducible, deterministic, multi-episode video pipeline using **Python (`edge-tts` + `ffmpeg`/`ffprobe`)** for audio/lip-sync generation and **Remotion (`React` + `TypeScript` + `simple-icons`)** for animation and MP4 rendering.
+Your goal is to build a reproducible, deterministic, multi-episode video pipeline using **Python (`edge-tts` + `ffmpeg`/`ffprobe`)** for audio/lip-sync generation and **Remotion (`React` + `TypeScript` + `simple-icons`)** for animation and MP4 rendering — matching the exact multi-episode character-and-card storytelling workflow.
 
 ## Core Workflow
 
 Follow these phases in order:
 
 1. **Scope & Series Setup:** Confirm topic, target audience, episode number, and duration (`30-50s` ideal for Reels/Shorts).
-2. **Script & Dialogue (`episodes/epXX.py`):** Write short, punchy conversational lines (`8-16 words` per turn) alternating between a main speaker (`main`) and an AI/sidekick companion (`buddy`).
-3. **Character Reference (`public/char.jpeg`):** Generate one high-resolution vertical (`9:16`) 3D low-poly/matte diorama image containing both characters in their workspace so lighting, clothing, and proportions stay 100% consistent across all camera cuts. Measure exact mouth pixel coordinates (`MAIN_MOUTH`, `BUDDY_MOUTH`) relative to `(IMG_W, IMG_H)`.
+2. **Character Design First (Tailored to User):** Before generating episodes, design the user's main character and companion/sidekick character around their niche, persona, and environment (or adapt the starter 3D desk duo if no custom persona is specified). Provide a clear 9:16 image prompt, save the approved reference image to `public/char.jpeg`, and set `IMG_W`, `IMG_H`, `MAIN_MOUTH`, and `BUDDY_MOUTH` in `Reel.tsx`.
+3. **Script & Dialogue (`episodes/epXX.py`):** Write short, punchy conversational lines (`8-16 words` per turn) alternating between `main` and `buddy`, using `wide`, `face`, and `buddy` shots plus optional `card` objects (`badge`, `title`, `sub`, `logos`, `ticks`, `visual`).
 4. **Voice & Lip-Sync Extraction (`make_voice.py`):**
    - Generate per-line `.mp3` files under `public/voice/epXX/line_YY.mp3` using distinct neural voices (`edge-tts`).
    - Compute exact frame duration via `ffprobe`: `frames = ceil((duration + GAP_SEC) * FPS)`.
@@ -45,6 +45,7 @@ Use the ready-to-adapt starter implementation in `templates/starter/`:
 - `templates/starter/Reel.tsx` — Complete Remotion scene, lip-sync mouth, safe-zone subtitle, and animated card renderer
 - `templates/starter/index.tsx` — Remotion root composition loader
 - `templates/starter/render.sh` — Single-command MP4 render script
+- `templates/starter/find_coords.py` — Coordinate grid helper for mouth positions
 
 Read detailed guidelines in `references/` when customizing behavior:
 - `references/character-consistency.md`
