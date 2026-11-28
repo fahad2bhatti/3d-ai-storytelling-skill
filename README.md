@@ -52,7 +52,7 @@ Install these tools on your system before running the pipeline:
 
 1. **Clone this skill** into your AI agent's skills folder or workspace:
    ```bash
-   git clone [https://github.com/fahad2bhatti/3d-ai-storytelling-skill.git](https://github.com/fahad2bhatti/3d-ai-storytelling-skill.git)
+   git clone https://github.com/fahad2bhatti/3d-ai-storytelling-skill.git
    ```
 2. **Initialize a Remotion project** in your video directory:
    ```bash
