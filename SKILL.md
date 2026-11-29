@@ -61,16 +61,21 @@ Write the answers into `series.json` and the Story section of `SERIES.md`, show 
 
 ## Step 3: Characters (needs the user's picture)
 
-1. Ask who the two characters are: main character and buddy (name, look, personality, setting).
+1. Ask who the two characters are: main character and buddy (name, gender, look, personality, setting; the gender decides the voice).
 2. Ask the user to upload ONE reference image (9:16, both characters visible, clear faces and mouths).
 3. If they have none: write a ready-to-paste 9:16 image prompt following `references/character-consistency.md`, ask them to
    generate it elsewhere and come back. Never invent or fake the image.
 4. Save it as `<project_dir>/public/char.jpeg`. Get its size:
    `ffprobe -v error -show_entries stream=width,height -of csv=p=0 public/char.jpeg`.
-5. Find both mouth positions with `find_coords.py` (coordinate grid), confirm them with the user, then run:
-   `python3 <skill_dir>/scripts/set_character.py <project_dir> --w W --h H --main X,Y --buddy X,Y --main-name N --buddy-name N`
-   (this edits `IMG_W`, `IMG_H`, `MAIN_MOUTH`, `BUDDY_MOUTH` in `Reel.tsx` and `series.json`).
-6. Let the user pick one `edge-tts` voice per character (`edge-tts --list-voices`) and set them in `VOICES`
+5. Mouth calibration (never trust a guess):
+   a. Make a first guess of both mouths in image pixels (`find_coords.py` helps) and write them with
+      `python3 <skill_dir>/scripts/set_character.py <project_dir> --w W --h H --main X,Y --buddy X,Y --main-name N --buddy-name N`
+      (edits `IMG_W`, `IMG_H`, `MAIN_MOUTH`, `BUDDY_MOUTH` in `Reel.tsx` and `series.json`).
+   b. Run `python3 <skill_dir>/scripts/mouth_preview.py <project_dir>/public/char.jpeg --main X,Y --buddy X,Y`
+      (needs `pip install pillow`). It writes `<project_dir>/out/mouth_preview.png` with a 100 px grid and crosshairs. Show it to the user.
+   c. Ask ONE question: is each crosshair exactly on the mouth? If not, ask how far (left/right/up/down, in grid squares of 100 px).
+      Move, run again, repeat until the user confirms BOTH mouths. Then run set_character.py with the confirmed numbers.
+6. Suggest voices that match each character's gender; let the user pick one `edge-tts` voice per character (`edge-tts --list-voices`) and set them in `VOICES`
    in `make_voice.py` (keys `main` and `buddy`).
 
 ## Step 4: Format
@@ -87,8 +92,12 @@ Show the defaults from `series.json` (`1080x1920`, `30fps`, shots `wide`/`face`/
    `node -e "const s=require('simple-icons');['Flutter','Firebase'].forEach(n=>console.log(n,!!s['si'+n]))"` and replace missing ones.
 4. From the project root run `python3 make_voice.py N` (N = episode number). It writes `public/voice/epXX/line_YY.mp3`,
    `src/reel/types.ts`, `src/reel/data/epXX.ts`, `src/reel/episodes.ts`. Then run `npx tsc --noEmit` and fix errors.
-5. Studio: `npx remotion studio src/reel/index.tsx`; the user reviews, fix what they ask.
-6. Set `SAFE_DEBUG = false` in `Reel.tsx`, then render: `bash render.sh N` (output `out/epNN.mp4`).
+5. Check real frames before rendering: `npx remotion still src/reel/index.tsx Ep0N out/check_main.png --frame=F1` and
+   `out/check_buddy.png --frame=F2` (F1 = a frame where main speaks, F2 = where buddy speaks; frame numbers come from
+   `src/reel/data/epXX.ts`). Show both images: the mouth overlay must sit exactly on the real mouth. If not, adjust with the
+   numbers the user gives (set_character.py), check again. Also tell the user to review in Studio
+   (`npx remotion studio src/reel/index.tsx`). Do NOT render until the user says OK.
+6. Only after the user's OK: set `SAFE_DEBUG = false` in `Reel.tsx`, then render: `bash render.sh N` (output `out/epNN.mp4`).
 
 ## Step 6: Save state (never skip)
 
@@ -124,3 +133,5 @@ After every episode update `series.json` (`episodes` entry: number, title, statu
 | Shots, pacing, safe zones | `references/camera-and-storytelling.md` |
 | Script and storyboard templates | `templates/video-script.md`, `templates/storyboard.md` |
 | A finished real series (blinking eyes `Alive.tsx`, hands, 5 episodes) | `examples/fahad-apps-reel/` |
+
+<!-- mouth-v1 -->
