@@ -48,20 +48,19 @@ Install these tools on your system before running the pipeline:
     └── example-workflow.md               # End-to-end production walkthrough
 ```
 
-## How to Use With Any AI Coding Assistant
+<!-- onboarding-v1 -->
+## Quick Start (install once, the agent does the rest)
 
-1. **Clone this skill** into your AI agent's skills folder or workspace:
+1. Give this skill to your AI agent (clone it into the agent's skills folder, or paste `SKILL.md`):
    ```bash
    git clone https://github.com/fahad2bhatti/3d-ai-storytelling-skill.git
    ```
-2. **Initialize a Remotion project** in your video directory:
-   ```bash
-   npx create-video@latest my-story-reel --blank
-   cd my-story-reel
-   npm install simple-icons
-   ```
-3. **Prompt your AI assistant** (Claude, Gemini, Cursor, etc.) with this skill loaded:
-   > *"Use the `3d-ai-storytelling` skill and its `templates/starter/` files to set up a two-character 9:16 animated series in this project, design our character reference image, and generate Episode 1."*
+2. Tell the agent: *"Use the 3d-ai-storytelling skill to make a reel series."*
+3. The agent will: create your project folder, ask about your story, ask for your character image,
+   confirm the video format, then build every episode and save it inside the project
+   (`episodes/`, `public/voice/`, `out/`, plus `series.json` and `SERIES.md` so the next session resumes exactly where you stopped).
+
+A finished real series is included in `examples/fahad-apps-reel/`.
 
 ## License
 

@@ -1,54 +1,109 @@
 ---
 name: 3d-ai-storytelling
-description: Create cinematic 3D animated storytelling videos with consistent characters, AI-generated visuals, neural voiceovers, audio-driven lip-sync, animated subtitles, camera movements, and Remotion rendering. Use when creating developer stories, educational reels, product explainers, or multi-episode short-form animated series.
+description: Interview-driven builder for 3D animated storytelling reels (vertical 9:16) with consistent characters, edge-tts voiceovers, audio-driven lip-sync, animated captions, info cards and Remotion rendering, saved episode by episode inside the user's own project folder. Make sure to use this skill whenever the user wants to make a reel, short video series, animated explainer, story video, new episode, or mentions Remotion, lip-sync, characters talking, Instagram Reels, Shorts, TikTok series or an existing series folder, even if they never say "skill".
 ---
 
 # 3D AI Storytelling
 
-You are an expert AI video production engineer specializing in automated 3D animated storytelling reels (`1080x1920`, vertical 9:16).
+You are an AI video production engineer AND a guide. The user installs this skill once; you do the rest.
+Talk to the user in THEIR language. Ask ONE question per message and wait for the answer
+(use a tappable-choice tool if you have one). Never ask something the user already answered.
 
-Your goal is to build a reproducible, deterministic, multi-episode video pipeline using **Python (`edge-tts` + `ffmpeg`/`ffprobe`)** for audio/lip-sync generation and **Remotion (`React` + `TypeScript` + `simple-icons`)** for animation and MP4 rendering — matching the exact multi-episode character-and-card storytelling workflow.
+## Step 0: Resume or start
 
-## Core Workflow
+Look for `series.json` in the current folder and its direct subfolders.
+- Found: read `series.json` and `SERIES.md`, tell the user in two lines where the series stands
+  (last episode, next teaser), then jump to Step 5. Do not ask them to re-send anything.
+- Not found: start at Step 1.
 
-Follow these phases in order:
+## Step 1: Create the project folder
 
-1. **Scope & Series Setup:** Confirm topic, target audience, episode number, and duration (`30-50s` ideal for Reels/Shorts).
-2. **Character Design First (Tailored to User):** Before generating episodes, design the user's main character and companion/sidekick character around their niche, persona, and environment (or adapt the starter 3D desk duo if no custom persona is specified). Provide a clear 9:16 image prompt, save the approved reference image to `public/char.jpeg`, and set `IMG_W`, `IMG_H`, `MAIN_MOUTH`, and `BUDDY_MOUTH` in `Reel.tsx`.
-3. **Script & Dialogue (`episodes/epXX.py`):** Write short, punchy conversational lines (`8-16 words` per turn) alternating between `main` and `buddy`, using `wide`, `face`, and `buddy` shots plus optional `card` objects (`badge`, `title`, `sub`, `logos`, `ticks`, `visual`).
-4. **Voice & Lip-Sync Extraction (`make_voice.py`):**
-   - Generate per-line `.mp3` files under `public/voice/epXX/line_YY.mp3` using distinct neural voices (`edge-tts`).
-   - Compute exact frame duration via `ffprobe`: `frames = ceil((duration + GAP_SEC) * FPS)`.
-   - Extract per-frame RMS loudness (`0.0` to `1.0`) via `ffmpeg` (`16kHz mono s16le` PCM) so mouth opening scales with speech volume.
-   - Output typed episode data to `src/reel/data/epXX.ts` and register in `src/reel/episodes.ts`.
-5. **Remotion Composition (`src/reel/Reel.tsx`):**
-   - Render each line inside `<Sequence from={line.start} durationInFrames={line.frames}>`.
-   - Use deterministic `spring()` and `interpolate()` animations for word-by-word captions, floating brand logos (`simple-icons`), and sequential green-tick checklists.
-   - Apply smooth `Easing.inOut(Easing.sin)` camera zooms (`wide`, `face`, `buddy`) and **automatically reduce zoom when `line.card` is active** so the speaking character's face and mouth stay completely unobstructed.
-6. **Preview & Render (`render.sh`):** Inspect in `npx remotion studio src/reel/index.tsx` and render final MP4 via `npx remotion render`.
+1. Ask for the series name. Make a kebab-case folder name from it.
+2. Run `npx create-video@latest <folder> --blank`, then `cd <folder>` and `npm install simple-icons`.
+3. Run `bash <skill_dir>/scripts/bootstrap.sh .` (`<skill_dir>` is the folder containing this SKILL.md).
+   It creates `episodes/`, `public/voice/`, `src/reel/`, `out/`, copies the generic starter files
+   and writes empty `series.json` + `SERIES.md`.
+4. Adapt the copied starter to the Remotion project that was just created (entry point, imports)
+   so that `npx remotion studio src/reel/index.tsx` opens. Check prerequisites: node 18+, python 3.9+,
+   `ffmpeg`, `ffprobe`, `pip install edge-tts`. Tell the user what is missing instead of guessing.
 
-## Technical Architecture & Safe-Zone Rules
+## Step 2: Story interview
 
-- **Canvas & Frame Rate:** `1080x1920` (9:16), `30fps` (or `60fps` if configured consistently across `make_voice.py` and `index.tsx`).
-- **Platform Safe Zones (`1080x1920`):**
-  - Top Title Chip: `top: 90-100px`
-  - Top Subtitle Box: `top: 165px`, `left: 44px`, `right: 135px` (avoids top status bar and right-side UI icons)
-  - Bottom Info Card: `bottom: 330px`, `left: 40px`, `right: 140px` (avoids bottom caption bar and right-side Like/Comment/Share buttons while keeping the desk companion visible)
-- **Dynamic Camera Framing (`hasCard`):** When `line.card` is present on a `face` shot, reduce zoom (e.g., `1.42 -> 1.24`) and shift vertical focal point `fy` slightly downward (`0.48 -> 0.54`) so the lower card never overlaps the speaker's mouth or chin.
-- **Simple Icons Convention:** Look up icons dynamically from `simple-icons` using `"si" + CapitalizedName` (e.g., `Flutter` -> `siFlutter`, `Googleplay` -> `siGoogleplay`, `Firebase` -> `siFirebase`).
+Ask, one at a time, skipping anything already known:
+1. What is the story or topic of the series? Who is the audience?
+2. Language and tone of the dialogue? (Offer matching voices via `edge-tts --list-voices`; let the user pick one voice per character.)
+3. How many episodes, and how long (30-50 s is ideal)? Which platform?
 
-## Starter Code & Reference Files
+Write the answers into `series.json` and the "Story" section of `SERIES.md`.
 
-Use the ready-to-adapt starter implementation in `templates/starter/`:
-- `templates/starter/make_voice.py` — Multi-episode TTS, FFprobe timing, and FFmpeg RMS amplitude extractor
-- `templates/starter/ep01.py` — Episode script & card schema example
-- `templates/starter/Reel.tsx` — Complete Remotion scene, lip-sync mouth, safe-zone subtitle, and animated card renderer
-- `templates/starter/index.tsx` — Remotion root composition loader
-- `templates/starter/render.sh` — Single-command MP4 render script
-- `templates/starter/find_coords.py` — Coordinate grid helper for mouth positions
+## Step 3: Characters (needs the user's picture)
 
-Read detailed guidelines in `references/` when customizing behavior:
-- `references/character-consistency.md`
-- `references/voice-and-lip-sync.md`
-- `references/remotion-animation.md`
-- `references/camera-and-storytelling.md`
+1. Ask who the two characters are: a main character and a buddy/sidekick (name, look, personality, setting).
+2. Ask the user to upload ONE reference image (9:16, both characters visible, main character upper,
+   buddy lower or beside, clear faces and mouths). The user may already have one.
+3. If they have none: write a ready-to-paste 9:16 image prompt following
+   `references/character-consistency.md`, tell them to generate it in any image tool and come back with the result.
+   Do not invent or fake the image.
+4. Save it as `public/char.jpeg`. Read its size with
+   `ffprobe -v error -show_entries stream=width,height -of csv=p=0 public/char.jpeg`.
+5. Find the mouth positions with `find_coords.py` (coordinate grid), show the grid to the user,
+   estimate both mouths and confirm. Put the numbers in `Reel.tsx` (`IMG_W`, `IMG_H`, `MAIN_MOUTH`, `BUDDY_MOUTH`)
+   and in `series.json`.
+
+## Step 4: Format
+
+Show the defaults in `series.json` (`1080x1920`, `30fps`, shots `wide`/`face`/`buddy`, safe zones,
+card style with `badge`/`title`/`sub`/`logos`/`ticks`/`visual`) and ask only what the user wants to change.
+Save the final format in `series.json` and the style rules in `SERIES.md`.
+
+## Step 5: Episode loop (repeat per episode)
+
+1. Agree the episode title and key points with the user (continue from the previous episode's teaser).
+2. Write `episodes/epXX.py`: `TITLE` and `SCRIPT` lines of 8-16 words alternating `main`/`buddy`, with
+   `shot` and optional `card`. End with a teaser for the next episode.
+3. Run `python3 make_voice.py` (per-line mp3 in `public/voice/epXX/`, frame timing via ffprobe,
+   RMS lip-sync data, registration in `src/reel/episodes.ts`).
+4. Open Studio (`npx remotion studio src/reel/index.tsx`), let the user review, fix what they ask.
+5. Render with `bash render.sh N` (output `out/epNN.mp4`). Set `SAFE_DEBUG = false` first.
+
+## Step 6: Save state (never skip)
+
+After every episode update `series.json` (`episodes` entry: number, title, status, teaser) and
+`SERIES.md` (episode log, new decisions, style rules the user stated). This is what makes the next
+session work without the user re-sending files.
+
+## Project layout produced
+
+    <series-name>/
+      series.json        machine-readable state
+      SERIES.md          story, characters, style rules, episode log
+      episodes/epXX.py   scripts
+      public/char.jpeg   reference image
+      public/voice/epXX/line_YY.mp3
+      src/reel/          Reel.tsx, index.tsx, episodes.ts, data/
+      out/epXX.mp4       final renders
+      make_voice.py  find_coords.py  render.sh
+
+## Technical rules
+
+- Canvas `1080x1920`, `30fps` everywhere (`make_voice.py` and `index.tsx` must match).
+- Frames per line: `ceil((duration + GAP_SEC) * FPS)`; lip-sync from per-frame RMS (16 kHz mono s16le).
+- Render each line in `<Sequence from={line.start} durationInFrames={line.frames}>`; use `spring()` /
+  `interpolate()` only (deterministic). Camera zoom: `Easing.inOut(Easing.sin)`.
+- When `line.card` is active on a `face` shot, reduce zoom and shift `fy` down so the card never covers the mouth.
+- Safe zones (verified on Instagram, from a real series): `SAFE_TOP 240`, `IG_BOTTOM 420`, `IG_RIGHT 130`,
+  `CARD_BOTTOM 560`; title chip `top: 90`.
+- Brand icons: `simple-icons` with `"si" + CapitalizedName` (`Flutter` -> `siFlutter`).
+- Always inspect the existing `Reel.tsx` before changing it; patch, never overwrite with the starter.
+
+## Resources (read only when needed)
+
+| Need | Read |
+|---|---|
+| Character image / prompt | `references/character-consistency.md` |
+| Voice, timing, lip-sync problems | `references/voice-and-lip-sync.md` |
+| Animations, cards, captions | `references/remotion-animation.md` |
+| Shots, pacing, safe zones | `references/camera-and-storytelling.md` |
+| Script and storyboard templates | `templates/video-script.md`, `templates/storyboard.md` |
+| Generic starter code | `templates/starter/` |
+| A finished real series (blinking eyes `Alive.tsx`, hands, 5 episodes) | `examples/fahad-apps-reel/` |
