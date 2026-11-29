@@ -16,6 +16,23 @@ Look for `series.json` in the current folder and its direct subfolders.
   (last episode, next teaser), then jump to Step 5. Do not ask them to re-send anything.
 - Not found: start at Step 1.
 
+<!-- handoff-v1 -->
+## Step 0.5: Check what you can do
+
+Can you run shell commands on the user's own machine (node, python, ffmpeg) inside the project folder?
+
+- **Yes** (terminal agents like Claude Code or Cursor): do every step yourself, including voice generation and render.
+- **No** (browser chat): use HAND-OFF MODE:
+  1. Tell the user once, in one sentence, that you will write the files and they will run the commands.
+  2. Ask them to clone this skill first: `git clone https://github.com/fahad2bhatti/3d-ai-storytelling-skill.git ~/3d-ai-storytelling-skill`,
+     because `scripts/bootstrap.sh` lives there.
+  3. Work phase by phase. For each phase give ONE terminal-paste script
+     (`cat > file << 'EOF'` blocks, then the run commands), then wait for the user to paste back the output or errors.
+  4. The user must put the character image into `public/char.jpeg` themselves; ask them to confirm.
+  5. Never say you rendered, previewed or heard anything. You cannot see Studio or the video; ask the user how it looks.
+  6. At the end of each episode give a script that updates `series.json` and `SERIES.md`, and ask the user to paste
+     `SERIES.md` at the start of a new chat so you can resume.
+
 ## Step 1: Create the project folder
 
 1. Ask for the series name. Make a kebab-case folder name from it.
