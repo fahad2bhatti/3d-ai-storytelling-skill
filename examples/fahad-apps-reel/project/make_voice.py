@@ -22,6 +22,7 @@ export type Line = {
   emote?: string | null;
   pose?: string | null;
   cardAnim?: string;
+  scene?: string | null;
   card: Card | null;
   start: number;
   frames: number;
@@ -34,12 +35,15 @@ export type Episode = { num: number; title: string; lines: Line[]; total: number
 def load_episode(n):
     ts_script = f"src/reel/ep{n:02d}.script.ts"
     if os.path.exists(ts_script):
-        raw = subprocess.check_output([
-            "npx", "--yes", "tsx", "-e",
-            f'import * as m from "./{ts_script}"; '
-            'const ep = Object.values(m).find((v: any) => v && Array.isArray(v.lines)); '
+        loader = (
+            'const fs=require("fs"),ts=require("typescript"),vm=require("vm");'
+            f'const code=fs.readFileSync({json.dumps(ts_script)},"utf8");'
+            'const js=ts.transpileModule(code,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;'
+            'const mod={exports:{}};vm.runInNewContext(js,{module:mod,exports:mod.exports,require});'
+            'const ep=Object.values(mod.exports).find((v)=>v&&Array.isArray(v.lines));'
             'console.log(JSON.stringify(ep));'
-        ])
+        )
+        raw = subprocess.check_output(["node", "-e", loader])
         ep_obj = json.loads(raw)
         return ep_obj["title"], ep_obj["lines"]
 
@@ -147,7 +151,7 @@ async def main(n):
             frames=frames,
             amp=amp,
         )
-        for extra in ("move", "emote", "cardAnim"):
+        for extra in ("move", "emote", "pose", "cardAnim", "scene"):
             if extra in line and line[extra] is not None:
                 item[extra] = line[extra]
         out.append(item)

@@ -1,13 +1,34 @@
 # 3D AI Storytelling Skill
 
-A complete, reusable AI agent skill and starter pipeline for creating **short-form vertical (9:16) 3D animated storytelling & explainer reels** with consistent characters, automated multi-speaker neural voiceovers, audio-driven lip-sync, smooth camera framing, animated word-by-word captions, and interactive UI info cards.
+![Remotion](https://img.shields.io/badge/Remotion-9%3A16%20Vertical-0b84f3?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-React%20Video-3178c6?style=flat-square)
+![Python](https://img.shields.io/badge/Python-Edge--TTS%20%2B%20FFmpeg-3776ab?style=flat-square)
+![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)
+
+An AI agent skill and production pipeline for creating **short-form vertical (9:16) 3D podcast & motion-graphics reels** — featuring a consistent 3D character duo, blinking/gaze/hand life, automated neural voiceovers with RMS lip-sync, 3D podcast camera cuts, whip transitions, dark-grid B-roll motion scenes, and Instagram Reels safe-zone compliance.
+
+---
+
+## Visual Showcase
+
+Rendered directly from **Episode 06 (*Analytics & Retention*)** inside [`examples/fahad-apps-reel/`](examples/fahad-apps-reel/):
+
+| Two-Shot Podcast Hook | Host Angle + InfoCard | Dark-Grid Funnel + Marker | 2×2 Crash Grid + PiP | Phone Mockup + Streak |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Two-shot podcast hook](assets/previews/01-two-shot-podcast.jpg) | ![Host angle with info card](assets/previews/02-infocard-angle.jpg) | ![Event funnel with hand-drawn marker](assets/previews/03-funnel-broll.jpg) | ![2x2 crash monitoring grid](assets/previews/04-crash-grid.jpg) | ![FitGenie streak phone preview](assets/previews/05-streak-phone.jpg) |
+| `open` shot, title chip & live speaker pill | `medium` 3D angle & `stamp` card | Animated funnel + red SVG circle + PiP | Glowing tiles, `✓` badges & 99.4% meter | Sliding smart push & waveform bars |
+
+---
 
 ## What This Skill Builds
 
-- **Consistent 3D Character Duo:** Shot-reverse-shot framing (`wide`, `face`, `buddy`) using a single reference image so lighting, clothing, and proportions never drift.
-- **Automated Voice & Lip-Sync (`Python` + `edge-tts` + `FFmpeg`):** Generates per-line neural voiceovers, measures exact frame durations via `ffprobe`, and extracts per-frame RMS audio loudness (`16kHz mono PCM`) to drive character mouth animations.
-- **Deterministic React Video Engine (`Remotion`):** Renders `1080x1920` MP4 videos with spring-animated captions, floating `simple-icons` brand badges, sequential green-tick checklists, and dynamic camera framing that automatically zooms out when bottom cards appear.
-- **Social Safe-Zone Compliance:** Keeps all subtitles, title chips, and info cards clear of Instagram Reels / TikTok / YouTube Shorts UI buttons.
+- **Consistent 3D Character Duo + Alive Rig:** Uses one reference image (`char.jpeg` + `char_noeyes.jpeg`) across `open`, `wide`, `medium`, `face`, and `buddy` shots, with natural blinking, saccade gaze tracking, voice-reactive hand motion (`Alive.tsx`), and SVG emote bubbles.
+- **Podcast-Style 3D Angles & Whip Cuts:** Applies `perspective(1400px)` camera turns, voice-envelope head nods, 4-frame directional blur whip transitions, and a live `FAHAD` / `CLOUDY` audio-reactive speaker pill.
+- **Motion-Graphics B-Roll + Live Host PiP (`BrollScenes.tsx`):** Cuts between character dialogue and dark-grid motion-graphics scenes (funnels with hand-drawn SVG marker circles, 2×2 glowing tool grids, animated spline curves, phone previews, and connected checklists) while keeping the speaker live in a circular `PodcastPipCam`.
+- **Automated Voice, Lip-Sync & SFX (`make_voice.py` + `public/sfx/`):** Generates per-line `edge-tts` audio, measures exact frame counts via `ffprobe`, extracts `16kHz` mono RMS loudness for mouth lip-sync, and layers `whoosh`, `pop`, `type`, and `chime` sound effects.
+- **Instagram Safe-Zone Guardrails (`framing-check.mjs`):** Statically verifies subtitle length (`≤ 70` chars), face/eye/mouth clearance, and card/emote bounds against Instagram Reels UI overlays before rendering.
+
+---
 
 ## Prerequisites
 
@@ -24,43 +45,48 @@ Install these tools on your system before running the pipeline:
    pip install edge-tts
    ```
 
+---
+
 ## Repository Structure
 
 ```text
 3d-ai-storytelling-skill/
-├── SKILL.md                              # Core AI workflow, safe zones & rules
-├── README.md                             # Setup & usage documentation
+├── SKILL.md                                 # Core AI workflow, safe zones & rules
+├── README.md                                # Setup, showcase & architecture
+├── assets/
+│   ├── previews/                            # Rendered 9:16 showcase frames
+│   └── sfx/                                 # whoosh.wav, pop.wav, type.wav, chime.wav
 ├── references/
-│   ├── character-consistency.md          # Reference-image & continuity rules
-│   ├── voice-and-lip-sync.md             # TTS, FFmpeg RMS amplitude & audio sync
-│   ├── remotion-animation.md             # Remotion components, springs & rendering
-│   └── camera-and-storytelling.md        # Shot framing, pacing & safe zones
+│   ├── character-consistency.md             # Reference-image & continuity rules
+│   ├── voice-and-lip-sync.md                # TTS, FFmpeg RMS amplitude & audio sync
+│   ├── remotion-animation.md                # Remotion components, springs & rendering
+│   ├── camera-and-storytelling.md           # Shot framing, pacing & safe zones
+│   └── podcast-broll-and-motion.md          # 3D podcast angles, whip cuts & B-roll patterns
+├── scripts/
+│   ├── bootstrap.sh                         # Non-interactive project initializer
+│   ├── set_character.py                     # Mouth coordinate & metadata updater
+│   └── mouth_preview.py                     # 100px grid calibration preview
 ├── templates/
-│   ├── video-script.md                   # Episode script planning template
-│   ├── storyboard.md                     # Shot & safe-zone storyboard template
-│   └── starter/                          # Ready-to-use working code templates
-│       ├── make_voice.py                 # Multi-episode TTS + lip-sync generator
-│       ├── ep01.py                       # Sample episode script definition
-│       ├── Reel.tsx                      # Main Remotion composition + UI cards
-│       ├── index.tsx                     # Remotion root composition registry
-│       └── render.sh                     # CLI render helper script
+│   ├── video-script.md                      # Episode script planning template
+│   ├── storyboard.md                        # Shot & safe-zone storyboard template
+│   └── starter/                             # Ready-to-use Remotion & Python starter files
 └── examples/
-    └── example-workflow.md               # End-to-end production walkthrough
+    ├── example-workflow.md                  # End-to-end production walkthrough
+    └── fahad-apps-reel/                     # Complete 6-episode series (Ep01–Ep06 + B-roll)
 ```
 
-<!-- onboarding-v1 -->
-## Quick Start (install once, the agent does the rest)
+---
 
-1. Give this skill to your AI agent (clone it into the agent's skills folder, or paste `SKILL.md`):
+## Quick Start
+
+1. Clone this skill into your AI agent's skills directory (or workspace `.agents/skills/`):
    ```bash
    git clone https://github.com/fahad2bhatti/3d-ai-storytelling-skill.git
    ```
-2. Tell the agent: *"Use the 3d-ai-storytelling skill to make a reel series."*
-3. The agent will: create your project folder, ask about your story, ask for your character image,
-   confirm the video format, then build every episode and save it inside the project
-   (`episodes/`, `public/voice/`, `out/`, plus `series.json` and `SERIES.md` so the next session resumes exactly where you stopped).
+2. Tell your AI agent: *"Use the 3d-ai-storytelling skill to make a reel series."*
+3. The agent creates your project folder, interviews you for the story and character image, calibrates mouth coordinates, scripts each episode, runs `framing-check.mjs`, generates voiceovers with `make_voice.py`, and renders `out/epXX.mp4` via `render.sh`.
 
-A finished real series is included in `examples/fahad-apps-reel/`.
+For the full multi-episode production reference (including Episode 6's podcast 3D angles and dark-grid B-roll), explore [`examples/fahad-apps-reel/`](examples/fahad-apps-reel/).
 
 ## License
 

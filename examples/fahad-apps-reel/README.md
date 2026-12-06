@@ -5,10 +5,11 @@ looks after several episodes. Do NOT copy its coordinates or character into a ne
 
 ## Layout
 - `char.jpeg` / `char_noeyes.jpeg`: the single reference image (eyes painted out for `Alive.tsx`)
-- `project/src/reel/Reel.tsx`: tuned scene, captions, info cards, camera
+- `project/src/reel/Reel.tsx`: tuned scene, 3D podcast angles, whip cuts, `PodcastPipCam`, captions, info cards, SFX
+- `project/src/reel/BrollScenes.tsx`: dark-grid motion-graphics B-roll scenes (funnels, 2x2 grids, retention curves, phone mockups, growth loops)
 - `project/src/reel/Alive.tsx`, `eyes.ts`, `hands.ts`: blinking, gaze and hand movement
-- `project/make_voice.py`, `make_eye_assets.py`, `render.sh`
-- `project/episodes/ep0X.py` and `project/src/reel/ep05.script.ts`: episode scripts
+- `project/make_voice.py`, `make_eye_assets.py`, `scripts/framing-check.mjs`, `render.sh`
+- `project/episodes/ep0X.py` and `project/src/reel/ep05.script.ts`, `ep06.script.ts`: episode scripts
 - `series-bible.md`: the numbers and decisions of this series
 
 ## Eye / hand extras

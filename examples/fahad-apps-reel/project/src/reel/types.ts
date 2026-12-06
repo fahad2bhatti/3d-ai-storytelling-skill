@@ -8,6 +8,7 @@ export type Line = {
   emote?: string | null;
   pose?: string | null;
   cardAnim?: string;
+  scene?: string | null;
   card: Card | null;
   start: number;
   frames: number;

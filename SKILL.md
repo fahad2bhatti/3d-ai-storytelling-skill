@@ -86,8 +86,7 @@ Show the defaults from `series.json` (`1080x1920`, `30fps`, shots `wide`/`face`/
 ## Step 5: Episode loop (repeat per episode)
 
 1. Agree the episode title and key points with the user (continue from the previous teaser).
-2. Write `episodes/epXX.py` (`TITLE`, `SCRIPT`): lines of 8-16 words alternating `speaker="main"` and `speaker="buddy"`
-   (exactly these two values; display names live only in `series.json`), with `shot` and optional `card`. End with a teaser.
+2. Write `episodes/epXX.py` (`TITLE`, `SCRIPT`) — or `src/reel/epXX.script.ts` when using `move`, `emote`, `cardAnim`, and `scene` B-roll presets (see `references/podcast-broll-and-motion.md`): lines of 8-16 words (`<= 70` chars) alternating `speaker="main"`/`"fahad"` and `speaker="buddy"`, with `shot` and optional `card` / `scene`. End with a teaser.
 3. Check every card logo exists in simple-icons (name = `"si" + Name`), from the project folder:
    `node -e "const s=require('simple-icons');['Flutter','Firebase'].forEach(n=>console.log(n,!!s['si'+n]))"` and replace missing ones.
 4. From the project root run `python3 make_voice.py N` (N = episode number). It writes `public/voice/epXX/line_YY.mp3`,
@@ -131,7 +130,8 @@ After every episode update `series.json` (`episodes` entry: number, title, statu
 | Voice, timing, lip-sync problems | `references/voice-and-lip-sync.md` |
 | Animations, cards, captions | `references/remotion-animation.md` |
 | Shots, pacing, safe zones | `references/camera-and-storytelling.md` |
+| Podcast 3D angles, whip cuts & motion-graphics B-roll | `references/podcast-broll-and-motion.md` |
 | Script and storyboard templates | `templates/video-script.md`, `templates/storyboard.md` |
-| A finished real series (blinking eyes `Alive.tsx`, hands, 5 episodes) | `examples/fahad-apps-reel/` |
+| A finished real series (blinking eyes `Alive.tsx`, hands, B-roll scenes, 6 episodes) | `examples/fahad-apps-reel/` |
 
 <!-- mouth-v1 -->
