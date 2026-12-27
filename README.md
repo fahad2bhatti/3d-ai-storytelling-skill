@@ -30,6 +30,16 @@ Rendered directly from **Episode 06 (*Analytics & Retention*)** inside [`example
 
 ---
 
+## Second Skill: CAR GAME Episodes
+
+[`skills/car-game-episode/`](skills/car-game-episode/SKILL.md) makes a game-dev story series: fully 3D characters built in Blender (real camera moves, expressions, lip-sync), gameplay footage, and motion graphics (speedometer, grip meter, chart) edited in Remotion. Copy that folder into your agent's skills directory to use it. Bring your own gameplay clips, character reference and car model.
+
+| 3D host | Explainer scene | Animated chart | Outro |
+| :---: | :---: | :---: | :---: |
+| ![3D host](skills/car-game-episode/previews/01.jpg) | ![Downforce scene](skills/car-game-episode/previews/02.jpg) | ![Downforce chart](skills/car-game-episode/previews/03.jpg) | ![Outro](skills/car-game-episode/previews/04.jpg) |
+
+---
+
 ## Prerequisites
 
 Install these tools on your system before running the pipeline:
@@ -66,6 +76,8 @@ Install these tools on your system before running the pipeline:
 │   ├── bootstrap.sh                         # Non-interactive project initializer
 │   ├── set_character.py                     # Mouth coordinate & metadata updater
 │   └── mouth_preview.py                     # 100px grid calibration preview
+├── skills/
+│   └── car-game-episode/                    # Blender 3D characters + gameplay reels (own SKILL.md)
 ├── templates/
 │   ├── video-script.md                      # Episode script planning template
 │   ├── storyboard.md                        # Shot & safe-zone storyboard template

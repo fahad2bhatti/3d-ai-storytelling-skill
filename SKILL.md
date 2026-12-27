@@ -132,6 +132,7 @@ After every episode update `series.json` (`episodes` entry: number, title, statu
 | Shots, pacing, safe zones | `references/camera-and-storytelling.md` |
 | Podcast 3D angles, whip cuts & motion-graphics B-roll | `references/podcast-broll-and-motion.md` |
 | Script and storyboard templates | `templates/video-script.md`, `templates/storyboard.md` |
+| Real 3D characters (Blender) with gameplay footage: the CAR GAME series | `skills/car-game-episode/SKILL.md` |
 | A finished real series (blinking eyes `Alive.tsx`, hands, B-roll scenes, 6 episodes) | `examples/fahad-apps-reel/` |
 
 <!-- mouth-v1 -->

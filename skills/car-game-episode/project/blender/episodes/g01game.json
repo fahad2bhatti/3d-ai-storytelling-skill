@@ -1,0 +1,14 @@
+[
+  ["buddy", "I have never seen a car game go THIS wrong!", "tip"],
+  ["fahad", "Ha! I made it. And it's called Junoon Road.", "low"],
+  ["fahad", "First, I built a car in Blender, piece by piece.", "car"],
+  ["fahad", "Then a road, some hills, and a gas button.", "road"],
+  ["buddy", "Easy! So now it drives, right?", "cloudy"],
+  ["fahad", "Nope. It tipped, then drove through the guardrail!", "rail"],
+  ["fahad", "The bug? Just one wrong number.", "side"],
+  ["fahad", "The car's weight was sitting under the road!", "under"],
+  ["fahad", "So I lifted it back up, inside the car.", "lift"],
+  ["fahad", "And that same night, it was drifting!", "drift"],
+  ["buddy", "Whoa! So what broke next?", "two"],
+  ["fahad", "Speed. Next episode, we hit three hundred!", "end"]
+]
